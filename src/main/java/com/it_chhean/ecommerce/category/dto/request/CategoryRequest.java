@@ -20,4 +20,5 @@ public record CategoryRequest(
 
         @Size(max = 2048)
         String imageUrl
+
 ) {}

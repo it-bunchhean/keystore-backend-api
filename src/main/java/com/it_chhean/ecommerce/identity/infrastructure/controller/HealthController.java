@@ -10,11 +10,12 @@ public class HealthController {
 
     @GetMapping("/health")
     public String health() {
-        return "OK";
+        return "OK\n";
     }
 
     @GetMapping
     public String getMessage() {
-        return "Application is running on port 8080";
+        return "Application is running on port:8080";
     }
+
 }

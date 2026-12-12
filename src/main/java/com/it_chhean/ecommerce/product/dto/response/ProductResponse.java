@@ -2,7 +2,6 @@ package com.it_chhean.ecommerce.product.dto.response;
 
 import java.math.BigDecimal;
 import java.util.List;
-
 import com.it_chhean.ecommerce.constants.KeyboardLayout;
 import com.it_chhean.ecommerce.constants.ProductBadge;
 import com.it_chhean.ecommerce.constants.SwitchType;

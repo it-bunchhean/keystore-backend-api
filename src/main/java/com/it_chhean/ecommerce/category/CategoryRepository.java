@@ -12,4 +12,5 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
     List<Category> findAllByActiveTrueOrderByNameAsc();
 
     Optional<Category> findByIdAndActiveTrue(Long id);
+
 }
