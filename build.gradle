@@ -21,12 +21,12 @@ repositories {
 ext {
     mapstructVersion = "1.6.3"
     lombokMapstructBindingVersion = "0.2.0"
+    bucket4jVersion = "8.23.0"
 }
 
 dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-actuator'
-
     /* Spring Boot Starter Pack */
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-security'
@@ -39,6 +39,9 @@ dependencies {
     implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
     runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.13.0'
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.13.0'
+
+    /* Rate Limiting - Bucket4j */
+    implementation "com.bucket4j:bucket4j_jdk17-core:${bucket4jVersion}"
 
     /* Database & Migration */
     implementation 'org.flywaydb:flyway-core'
@@ -56,11 +59,11 @@ dependencies {
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
 
-    /* Lombok-MapStruct Binding (Ensures MapStruct sees Lombok's getters/setters) */
+    /* Lombok-MapStruct Binding */
     annotationProcessor "org.projectlombok:lombok-mapstruct-binding:${lombokMapstructBindingVersion}"
     annotationProcessor "org.mapstruct:mapstruct-processor:${mapstructVersion}"
 
-    /* testing */
+    /* Testing */
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.security:spring-security-test'
 
