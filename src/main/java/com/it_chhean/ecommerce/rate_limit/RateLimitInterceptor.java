@@ -1,14 +1,15 @@
 package com.it_chhean.ecommerce.rate_limit;
 
-import io.github.bucket4j.Bucket;
-import io.github.bucket4j.ConsumptionProbe;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import java.util.concurrent.TimeUnit;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
-import java.util.concurrent.TimeUnit;
+import io.github.bucket4j.Bucket;
+import io.github.bucket4j.ConsumptionProbe;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 @Component
 public class RateLimitInterceptor implements HandlerInterceptor {
@@ -26,7 +27,7 @@ public class RateLimitInterceptor implements HandlerInterceptor {
             Object handler
     ) throws Exception{
         String key = resolveKey(request);
-        Bucket bucket = rateLimitService.resolveBuckets(key);
+        Bucket bucket = rateLimitService.resolveBucket(key);
         ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);
 
         if (probe.isConsumed()) {
