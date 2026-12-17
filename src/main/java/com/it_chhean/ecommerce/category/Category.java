@@ -61,4 +61,5 @@ public class Category {
     protected void onUpdate() {
         updatedAt = Instant.now();
     }
+
 }

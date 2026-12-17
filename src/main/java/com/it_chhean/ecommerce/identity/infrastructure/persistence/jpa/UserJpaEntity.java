@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
-
 import com.it_chhean.ecommerce.identity.domain.model.UserStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -50,6 +49,7 @@ public class UserJpaEntity {
     protected UserJpaEntity() {}
     
     public static UserJpaEntity fromDomain(com.it_chhean.ecommerce.identity.domain.model.User domainUser) {
+
         if (domainUser == null) return null;
 
         UserJpaEntity entity = new UserJpaEntity();
@@ -73,6 +73,7 @@ public class UserJpaEntity {
     }
 
     public com.it_chhean.ecommerce.identity.domain.model.User toDomain() {
+
         Set<com.it_chhean.ecommerce.identity.domain.model.Role> domainRoles = this.roles.stream()
                 .map(RoleJpaEntity::toDomain)
                 .collect(Collectors.toSet());
