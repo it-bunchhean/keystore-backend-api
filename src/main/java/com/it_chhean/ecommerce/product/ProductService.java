@@ -2,6 +2,8 @@ package com.it_chhean.ecommerce.product;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.HashSet;
+import java.util.Set;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -12,9 +14,12 @@ import com.it_chhean.ecommerce.category.Category;
 import com.it_chhean.ecommerce.category.CategoryRepository;
 import com.it_chhean.ecommerce.common.exception.ConflictException;
 import com.it_chhean.ecommerce.common.exception.ResourceNotFoundException;
+import com.it_chhean.ecommerce.common.exception.VariantNotFoundException;
 import com.it_chhean.ecommerce.constants.ProductStatus;
 import com.it_chhean.ecommerce.product.dto.request.CreateProductRequest;
+import com.it_chhean.ecommerce.product.dto.request.VariantRequest;
 import com.it_chhean.ecommerce.product.dto.response.ProductResponse;
+import com.it_chhean.ecommerce.product.dto.response.VariantResponse;
 import com.it_chhean.ecommerce.product.mapper.ProductMapper;
 
 import lombok.RequiredArgsConstructor;
@@ -31,7 +36,8 @@ public class ProductService {
     public ProductResponse createProduct(
             CreateProductRequest request
     ) {
-        if (productRepository.existsBySlug(request.slug())) {
+        String slug = request.slug().trim();
+        if (productRepository.existsBySlug(slug)) {
             throw new ConflictException("Product slug already exists");
         }
 
@@ -41,10 +47,20 @@ public class ProductService {
                         new ResourceNotFoundException("Category not found")
                 );
 
+        if (request.variants() != null) {
+            Set<String> skus = new HashSet<>();
+            for (var variant : request.variants()) {
+                String sku = variant.sku().trim();
+                if (!skus.add(sku) || productRepository.existsByVariantsSku(sku)) {
+                    throw new ConflictException("Variant SKU already exists: " + sku);
+                }
+            }
+        }
+
         Product product = new Product();
 
         product.setName(request.name().trim());
-        product.setSlug(request.slug().trim());
+        product.setSlug(slug);
         product.setTagline(request.tagline());
         product.setDescription(request.description());
         product.setPrice(request.price());
@@ -96,6 +112,10 @@ public class ProductService {
                         variant.setStockQuantity(
                                 item.stockQuantity()
                         );
+                        variant.setPrice(product.getPrice());
+                        variant.setCurrency(product.getCurrency());
+                        variant.setLayout(product.getLayout());
+                        variant.setSwitchType(product.getSwitchType());
                         variant.setProduct(product);
 
                         return variant;
@@ -139,4 +159,102 @@ public class ProductService {
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
         return productMapper.toResponse(product);
     }
+
+    @Transactional(readOnly = true)
+    public ProductResponse getProductById(Long productId) {
+        return productMapper.toResponse(findProductById(productId));
+    }
+
+    @Transactional
+    public void deleteProduct(Long productId) {
+        if (!productRepository.existsById(productId)) {
+            throw new ResourceNotFoundException("Cannot delete. Product not found with ID: " + productId);
+        }
+        productRepository.deleteById(productId);
+    }
+
+    @Transactional
+    public VariantResponse addVariant(Long productId, VariantRequest request) {
+        Product product = this.findProductById(productId);
+        String sku = request.sku().trim();
+
+        if (productRepository.existsByVariantsSku(sku)) {
+            throw new ConflictException("Variant SKU already exists");
+        }
+
+        ProductVariant variant = productMapper.toVariant(request);
+        variant.setSku(sku);
+        variant.setName(request.color() == null || request.color().isBlank()
+                ? sku : request.color().trim());
+        variant.setCurrency(request.currency() == null
+                ? "USD" : request.currency().trim().toUpperCase(Locale.ROOT));
+
+        variant.setProduct(product);
+        variant.setActive(true);
+        variant.setReserved(0);
+
+        product.getVariants().add(variant);
+
+        productRepository.save(product);
+        return productMapper.toVariantResponse(variant);
+    }
+
+    @Transactional
+    public VariantResponse updateVariant(Long productId, Long variantId, VariantRequest request) {
+
+        Product product = this.findProductById(productId);
+
+        ProductVariant variant = product.getVariants().stream()
+            .filter(v -> v.getId().equals(variantId))
+            .findFirst()
+            .orElseThrow(() -> new VariantNotFoundException(variantId));
+
+        String sku = request.sku().trim();
+        if (!variant.getSku().equals(sku)
+               && productRepository.existsByVariantsSku(sku)) {
+            throw new ConflictException("Variant SKU already exists");
+        }
+        if (request.stock() < variant.getReserved()) {
+            throw new ConflictException("Stock quantity cannot be lower than reserved quantity");
+        }
+
+        variant.setSku(sku);
+        variant.setColor(request.color());
+        variant.setLayout(request.keyboardLayout());
+        variant.setSwitchType(request.switchType());
+        variant.setPrice(request.price());
+        variant.setCurrency(request.currency() == null
+                ? "USD" : request.currency().trim().toUpperCase(Locale.ROOT));
+        variant.setStockQuantity(request.stock());
+
+        Product savedProduct = productRepository.save(product);
+
+        return productMapper.toVariantResponse(
+                savedProduct.getVariants().stream()
+                .filter(v -> v.getId().equals(variantId))
+                .findFirst()
+                .orElseThrow()
+        );
+    }
+
+    @Transactional
+    public void deactivateVariant(Long productId, Long variantId) {
+
+        Product product = this.findProductById(productId);
+
+        ProductVariant variant = product.getVariants().stream()
+            .filter(v -> v.getId().equals(variantId))
+            .findFirst()
+            .orElseThrow(() -> new VariantNotFoundException(variantId));
+
+        variant.setActive(false);
+        productRepository.save(product);
+    }
+
+    private Product findProductById(Long productId) {
+        return productRepository.findById(productId)
+            .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
+    }
+
+
 }

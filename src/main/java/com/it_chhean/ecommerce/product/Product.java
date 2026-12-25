@@ -6,9 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.it_chhean.ecommerce.category.Category;
-import com.it_chhean.ecommerce.constants.KeyboardLayout;
 import com.it_chhean.ecommerce.constants.ProductBadge;
 import com.it_chhean.ecommerce.constants.ProductStatus;
+import com.it_chhean.ecommerce.constants.KeyboardLayout;
 import com.it_chhean.ecommerce.constants.SwitchType;
 
 import jakarta.persistence.CascadeType;
@@ -48,6 +48,9 @@ public class Product {
 
     @Column(nullable = false, length = 160)
     private String name;
+
+    @Column(length = 100)
+    private String brand;
 
     private String tagline;
 
