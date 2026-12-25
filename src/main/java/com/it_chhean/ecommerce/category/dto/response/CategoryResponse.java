@@ -13,7 +13,6 @@ public record CategoryResponse(
         Instant createdAt,
         Instant updatedAt
 )  {
-
     public static CategoryResponse from(Category category) {
         return new CategoryResponse(
                 category.getId(),
