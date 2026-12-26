@@ -16,10 +16,10 @@ public interface CartMapper {
     CartResponse toCartResponse(Cart cart);
 
 
-    @Mapping(target = "variantId", source = "variant.id")
-    @Mapping(target = "productName", source = "variant.product.name")
-    @Mapping(target = "variantName", source = "variant.name")
-    @Mapping(target = "imageUrl", source = "variant.product.imageUrl")
+    @Mapping(target = "variantId", source = "productVariant.id")
+    @Mapping(target = "productName", source = "productVariant.product.name")
+    @Mapping(target = "variantName", source = "productVariant.name")
+    @Mapping(target = "imageUrl", source = "productVariant.imageUrl")
     @Mapping(target = "subtotal", expression = "java(calculateSubtotal(item))")
     CartItemResponse toCartItemResponse(CartItem item);
 

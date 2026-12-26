@@ -9,18 +9,18 @@ import java.util.Optional;
 @Repository
 public interface CartItemRepository extends JpaRepository<CartItem, Long> {
 
-    Optional<CartItem> findByCartIdAndVariantId(
+    Optional<CartItem> findByCart_IdAndProductVariant_Id(
         Long cartId,
         Long variantId
     );
 
-    List<CartItem> findByCartId(Long cartId);
+    List<CartItem> findByCart_Id(Long cartId);
 
-    Optional<CartItem> findByIdAndCartId(
+    Optional<CartItem> findByIdAndCart_Id(
         Long itemId,
         Long cartId
     );
 
-    void deleteByCartId(Long cartId);
+    void deleteByCart_Id(Long cartId);
 
 }

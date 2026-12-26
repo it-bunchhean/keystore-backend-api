@@ -1,7 +1,6 @@
 package com.it_chhean.ecommerce.cart;
 
 import com.it_chhean.ecommerce.constants.CartStatus;
-import com.it_chhean.ecommerce.identity.domain.model.User;
 import com.it_chhean.ecommerce.identity.infrastructure.persistence.jpa.UserJpaEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -27,7 +26,7 @@ public class Cart {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name =  "user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false)
     private UserJpaEntity user;
 
     @Enumerated(EnumType.STRING)
