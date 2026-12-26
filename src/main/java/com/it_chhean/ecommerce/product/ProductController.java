@@ -1,5 +1,6 @@
 package com.it_chhean.ecommerce.product;
 
+import com.it_chhean.ecommerce.product.dto.request.VariantRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.data.domain.Page;
@@ -16,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.it_chhean.ecommerce.product.dto.request.CreateProductRequest;
-import com.it_chhean.ecommerce.product.dto.request.VariantRequest;
 import com.it_chhean.ecommerce.product.dto.response.ProductResponse;
 import com.it_chhean.ecommerce.product.dto.response.VariantResponse;
 

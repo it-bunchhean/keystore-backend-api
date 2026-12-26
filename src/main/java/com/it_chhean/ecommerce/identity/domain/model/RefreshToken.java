@@ -6,7 +6,7 @@ import java.util.Objects;
 
 public class RefreshToken {
 
-    private final Long id;              // null until persisted
+    private final Long id;
     private final Long userId;
     private final String tokenHash;
     private final Instant createdAt;
