@@ -17,7 +17,12 @@ public record VariantRequest(
         @Size(max = 100)
         String sku,
 
+        @Size(max = 120)
+        String name,
+
         String color,
+        @Size(max = 2048)
+        String imageUrl,
         KeyboardLayout keyboardLayout,
         SwitchType switchType,
 

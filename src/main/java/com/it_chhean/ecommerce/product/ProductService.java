@@ -17,6 +17,7 @@ import com.it_chhean.ecommerce.common.exception.ResourceNotFoundException;
 import com.it_chhean.ecommerce.common.exception.VariantNotFoundException;
 import com.it_chhean.ecommerce.constants.ProductStatus;
 import com.it_chhean.ecommerce.product.dto.request.CreateProductRequest;
+import com.it_chhean.ecommerce.product.dto.request.UpdateProductRequest;
 import com.it_chhean.ecommerce.product.dto.request.VariantRequest;
 import com.it_chhean.ecommerce.product.dto.response.ProductResponse;
 import com.it_chhean.ecommerce.product.dto.response.VariantResponse;
@@ -29,6 +30,7 @@ import lombok.RequiredArgsConstructor;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final ProductVariantRepository productVariantRepository;
     private final CategoryRepository categoryRepository;
     private final ProductMapper productMapper;
 
@@ -60,6 +62,7 @@ public class ProductService {
         Product product = new Product();
 
         product.setName(request.name().trim());
+        product.setBrand(request.brand() == null ? null : request.brand().trim());
         product.setSlug(slug);
         product.setTagline(request.tagline());
         product.setDescription(request.description());
@@ -154,6 +157,11 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
+    public Page<ProductResponse> getAllProducts(Pageable pageable) {
+        return productRepository.findAll(pageable).map(productMapper::toResponse);
+    }
+
+    @Transactional(readOnly = true)
     public ProductResponse getProduct(String slug) {
         Product product = productRepository.findBySlugAndStatus(slug, ProductStatus.ACTIVE)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
@@ -163,6 +171,73 @@ public class ProductService {
     @Transactional(readOnly = true)
     public ProductResponse getProductById(Long productId) {
         return productMapper.toResponse(findProductById(productId));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<VariantResponse> getProductVariants(Long productId, Pageable pageable) {
+        findProductById(productId);
+        return productVariantRepository.findAllByProduct_Id(productId, pageable)
+                .map(productMapper::toVariantResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public VariantResponse getProductVariant(Long productId, Long variantId) {
+        return productMapper.toVariantResponse(productVariantRepository
+                .findByIdAndProduct_Id(variantId, productId)
+                .orElseThrow(() -> new VariantNotFoundException(variantId)));
+    }
+
+    @Transactional
+    public ProductResponse updateProduct(Long productId, UpdateProductRequest request) {
+        Product product = findProductById(productId);
+        String slug = request.slug().trim();
+        if (!product.getSlug().equals(slug) && productRepository.existsBySlugAndIdNot(slug, productId)) {
+            throw new ConflictException("Product slug already exists");
+        }
+
+        Category category = categoryRepository.findByIdAndActiveTrue(request.categoryId())
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
+
+        product.setName(request.name().trim());
+        product.setBrand(request.brand() == null ? null : request.brand().trim());
+        product.setSlug(slug);
+        product.setTagline(request.tagline());
+        product.setDescription(request.description());
+        product.setPrice(request.price());
+        product.setCurrency(request.currency() == null
+                ? "USD" : request.currency().trim().toUpperCase(Locale.ROOT));
+        product.setLayout(request.layout());
+        product.setSwitchType(request.switchType());
+        product.setCategory(category);
+        product.setFeatured(request.featured());
+        product.setBadge(request.badge());
+        product.setStatus(request.status());
+        product.setHighlights(request.highlights() == null ? List.of() : request.highlights().stream()
+                .map(String::trim).filter(value -> !value.isEmpty()).toList());
+
+        List<ProductSpec> specs = request.specs() == null ? List.of() : request.specs().stream()
+                .map(item -> {
+                    ProductSpec spec = new ProductSpec();
+                    spec.setLabel(item.label().trim());
+                    spec.setValue(item.value().trim());
+                    return spec;
+                }).toList();
+        product.setSpecs(specs);
+
+        List<ProductImage> images = request.images() == null ? List.of() : request.images().stream()
+                .map(String::trim).filter(value -> !value.isEmpty())
+                .map(imageUrl -> {
+                    ProductImage image = new ProductImage();
+                    image.setImageUrl(imageUrl);
+                    image.setProduct(product);
+                    return image;
+                }).toList();
+        for (int i = 0; i < images.size(); i++) {
+            images.get(i).setDisplayOrder(i);
+        }
+        product.setImages(images);
+
+        return productMapper.toResponse(productRepository.save(product));
     }
 
     @Transactional
@@ -184,8 +259,9 @@ public class ProductService {
 
         ProductVariant variant = productMapper.toVariant(request);
         variant.setSku(sku);
-        variant.setName(request.color() == null || request.color().isBlank()
-                ? sku : request.color().trim());
+        variant.setName(request.name() != null && !request.name().isBlank()
+                ? request.name().trim()
+                : request.color() == null || request.color().isBlank() ? sku : request.color().trim());
         variant.setCurrency(request.currency() == null
                 ? "USD" : request.currency().trim().toUpperCase(Locale.ROOT));
 
@@ -219,7 +295,11 @@ public class ProductService {
         }
 
         variant.setSku(sku);
+        if (request.name() != null && !request.name().isBlank()) {
+            variant.setName(request.name().trim());
+        }
         variant.setColor(request.color());
+        variant.setImageUrl(request.imageUrl());
         variant.setLayout(request.keyboardLayout());
         variant.setSwitchType(request.switchType());
         variant.setPrice(request.price());

@@ -57,6 +57,7 @@ public class ProductMapper {
                 product.getId(),
                 product.getSlug(),
                 product.getName(),
+                product.getBrand(),
                 product.getTagline(),
                 product.getDescription(),
                 product.getPrice(),
@@ -69,6 +70,8 @@ public class ProductMapper {
                 product.getRating(),
                 product.getReviewCount(),
                 product.getBadge(),
+                product.getStatus(),
+                product.getCategory().getId(),
                 totalStock > 0,
                 product.isFeatured(),
                 totalStock,
@@ -80,7 +83,9 @@ public class ProductMapper {
         ProductVariant variant = new ProductVariant();
 
         variant.setSku(request.sku());
+        variant.setName(request.name());
         variant.setColor(request.color());
+        variant.setImageUrl(request.imageUrl());
         variant.setLayout(request.keyboardLayout());
         variant.setSwitchType(request.switchType());
         variant.setPrice(request.price());
@@ -97,7 +102,9 @@ public class ProductMapper {
         return new VariantResponse(
                 variant.getId(),
                 variant.getSku(),
+                variant.getName(),
                 variant.getColor(),
+                variant.getImageUrl(),
                 variant.getLayout(),
                 variant.getSwitchType(),
                 variant.getPrice(),

@@ -21,6 +21,9 @@ public record CreateProductRequest (
     @Size(max = 160)
     String name,
 
+    @Size(max = 100)
+    String brand,
+
     @NotBlank
     @Size(max = 180)
     @Pattern(regexp = "[a-z0-9]+(?:-[a-z0-9]+)*", message = "must be a lowercase URL slug")

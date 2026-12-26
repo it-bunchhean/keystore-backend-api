@@ -5,12 +5,14 @@ import java.util.List;
 import com.it_chhean.ecommerce.constants.KeyboardLayout;
 import com.it_chhean.ecommerce.constants.ProductBadge;
 import com.it_chhean.ecommerce.constants.SwitchType;
+import com.it_chhean.ecommerce.constants.ProductStatus;
 
 public record ProductResponse(
 
     Long id,
     String slug,
     String name,
+    String brand,
     String tagline,
     String description,
 
@@ -29,6 +31,8 @@ public record ProductResponse(
     Integer reviewCount,
 
     ProductBadge badge,
+    ProductStatus status,
+    Long categoryId,
 
     boolean inStock,
     boolean featured,
