@@ -1,8 +1,8 @@
 package com.it_chhean.ecommerce.cart;
 
-import com.it_chhean.ecommerce.constants.CartStatus;
 import com.it_chhean.ecommerce.identity.infrastructure.persistence.jpa.UserJpaEntity;
 import jakarta.persistence.*;
+import com.it_chhean.ecommerce.constants.CartStatus;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
