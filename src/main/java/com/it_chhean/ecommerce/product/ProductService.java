@@ -5,8 +5,12 @@ import java.util.Locale;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.it_chhean.ecommerce.common.PageResponse;
+import com.it_chhean.ecommerce.product.dto.ProductFilter;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,6 +18,7 @@ import com.it_chhean.ecommerce.category.Category;
 import com.it_chhean.ecommerce.category.CategoryRepository;
 import com.it_chhean.ecommerce.common.exception.ConflictException;
 import com.it_chhean.ecommerce.common.exception.ResourceNotFoundException;
+import com.it_chhean.ecommerce.common.exception.InvalidSortException;
 import com.it_chhean.ecommerce.common.exception.VariantNotFoundException;
 import com.it_chhean.ecommerce.constants.ProductStatus;
 import com.it_chhean.ecommerce.product.dto.request.CreateProductRequest;
@@ -27,7 +32,10 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class ProductService {
+
+    private static final Set<String> SORTABLE = Set.of("id", "name", "price", "createdAt");
 
     private final ProductRepository productRepository;
     private final ProductVariantRepository productVariantRepository;
@@ -150,37 +158,31 @@ public class ProductService {
         return productMapper.toResponse(savedProduct);
     }
 
-    @Transactional(readOnly = true)
     public Page<ProductResponse> getProducts(Pageable pageable) {
         return productRepository.findByStatus(ProductStatus.ACTIVE, pageable)
                 .map(productMapper::toResponse);
     }
 
-    @Transactional(readOnly = true)
     public Page<ProductResponse> getAllProducts(Pageable pageable) {
         return productRepository.findAll(pageable).map(productMapper::toResponse);
     }
 
-    @Transactional(readOnly = true)
     public ProductResponse getProduct(String slug) {
         Product product = productRepository.findBySlugAndStatus(slug, ProductStatus.ACTIVE)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
         return productMapper.toResponse(product);
     }
 
-    @Transactional(readOnly = true)
     public ProductResponse getProductById(Long productId) {
         return productMapper.toResponse(findProductById(productId));
     }
 
-    @Transactional(readOnly = true)
     public Page<VariantResponse> getProductVariants(Long productId, Pageable pageable) {
         findProductById(productId);
         return productVariantRepository.findAllByProduct_Id(productId, pageable)
                 .map(productMapper::toVariantResponse);
     }
 
-    @Transactional(readOnly = true)
     public VariantResponse getProductVariant(Long productId, Long variantId) {
         return productMapper.toVariantResponse(productVariantRepository
                 .findByIdAndProduct_Id(variantId, productId)
@@ -331,10 +333,32 @@ public class ProductService {
         productRepository.save(product);
     }
 
+    public PageResponse<ProductResponse> search(ProductFilter filter, Pageable pageable) {
+        Page<ProductResponse> page = productRepository
+                .findAll(ProductSpecifications.matching(filter), sanitize(pageable))
+                .map(ProductResponse::from);
+        return PageResponse.from(page);
+    }
+
+    private Pageable sanitize(Pageable pageable) {
+        Sort sort = pageable.getSort();
+        for (Sort.Order order : sort) {
+            if (!SORTABLE.contains(order.getProperty())) {
+                throw new InvalidSortException(order.getProperty());
+            }
+        }
+        // Unique tie-breaker: stops rows with equal values moving between pages
+        if (sort.getOrderFor("id") == null) {
+            sort = sort.and(Sort.by("id"));
+        }
+        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort);
+    }
+
     private Product findProductById(Long productId) {
         return productRepository.findById(productId)
             .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
     }
+
 
 
 }

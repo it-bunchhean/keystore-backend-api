@@ -3,8 +3,12 @@ package com.it_chhean.ecommerce.common.exception;
 import com.it_chhean.ecommerce.common.payload.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.coyote.Response;
+import org.springframework.beans.factory.parsing.Problem;
+import org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
@@ -106,6 +110,11 @@ public class GlobalExceptionHandler {
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "An unexpected error occurred",
                 request);
+    }
+
+    @ExceptionHandler(InvalidSortException.class)
+    public ProblemDetail handleInvalidSort(InvalidSortException ex) {
+        return ProblemDetails.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
     private String formatFieldError(FieldError fieldError) {
