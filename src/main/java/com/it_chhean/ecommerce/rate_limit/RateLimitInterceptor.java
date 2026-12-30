@@ -25,29 +25,36 @@ public class RateLimitInterceptor implements HandlerInterceptor {
             HttpServletRequest request,
             HttpServletResponse response,
             Object handler
-    ) throws Exception{
+    ) throws Exception {
         String key = resolveKey(request);
-        Bucket bucket = rateLimitService.resolveBucket(key);
-        ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);
+        Bucket tokenBucket = rateLimitService.resolveBucket(key);
+        ConsumptionProbe probe = tokenBucket.tryConsumeAndReturnRemaining(1);
 
+        response.setHeader("X-RateLimit-Limit", String.valueOf(rateLimitService.getCapacity()));
         if (probe.isConsumed()) {
-            response.addHeader("X-RateLimit-Remaining",
-                    String.valueOf(probe.getRemainingTokens()));
+            response.setHeader("X-RateLimit-Remaining", String.valueOf(probe.getRemainingTokens()));
             return true;
+        } else {
+            long nanosToWait = probe.getNanosToWaitForRefill();
+            long retryAfterSec = Math.max(1, TimeUnit.NANOSECONDS.toSeconds(nanosToWait - 1) + 1);
+            response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+            response.setHeader("Retry-After", String.valueOf(retryAfterSec));
+            response.setHeader("X-RateLimit-Remaining", "0");
+            response.setContentType("application/json");
+            response.setCharacterEncoding("UTF-8");
+            response.getWriter().write("{\"error\":\"Too many requests\"}");
+            return false;
         }
 
-        long retryAfterSec = TimeUnit.NANOSECONDS.toSeconds(probe.getNanosToWaitForRefill() + 1);
-        response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
-        response.addHeader("Retry-After", String.valueOf(retryAfterSec));
-        response.setContentType("application/json");
-        response.getWriter().write("{\"error\":\"Too many requests\"}");
-
-        return false;
     }
 
     private String resolveKey(HttpServletRequest request) {
         String apiKey = request.getHeader("X-API-KEY");
-        return apiKey != null ? apiKey :
-                request.getRemoteAddr();
+        if (apiKey != null && !apiKey.isBlank()) {
+            return "api-key:" + apiKey.trim();
+        }
+
+        String remoteAddress = request.getRemoteAddr();
+        return "ip:" + (remoteAddress == null || remoteAddress.isBlank() ? "unknown" : remoteAddress);
     }
 }
