@@ -49,11 +49,6 @@ public class RateLimitInterceptor implements HandlerInterceptor {
     }
 
     private String resolveKey(HttpServletRequest request) {
-        String apiKey = request.getHeader("X-API-KEY");
-        if (apiKey != null && !apiKey.isBlank()) {
-            return "api-key:" + apiKey.trim();
-        }
-
         String remoteAddress = request.getRemoteAddr();
         return "ip:" + (remoteAddress == null || remoteAddress.isBlank() ? "unknown" : remoteAddress);
     }

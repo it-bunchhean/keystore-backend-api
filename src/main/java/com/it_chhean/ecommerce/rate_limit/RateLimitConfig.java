@@ -15,6 +15,8 @@ public class RateLimitConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(interceptor).addPathPatterns("/api/**");
+        // The servlet context path is /api/v1; Spring MVC interceptor patterns
+        // are matched against controller paths without that context path.
+        registry.addInterceptor(interceptor).addPathPatterns("/**");
     }
 }

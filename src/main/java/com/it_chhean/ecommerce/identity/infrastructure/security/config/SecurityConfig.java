@@ -60,6 +60,7 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/products/**", "/categories/**").permitAll()
+                        .requestMatchers("/roles", "/roles/**").hasRole("ADMIN")
                         .requestMatchers(
                                 "/auth/**",
                                 "/health",
