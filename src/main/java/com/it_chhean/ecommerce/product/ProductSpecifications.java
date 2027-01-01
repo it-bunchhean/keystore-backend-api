@@ -1,5 +1,6 @@
 package com.it_chhean.ecommerce.product;
 
+import com.it_chhean.ecommerce.constants.ProductStatus;
 import com.it_chhean.ecommerce.product.dto.ProductFilter;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
@@ -15,6 +16,8 @@ final class ProductSpecifications {
     static Specification<Product> matching(ProductFilter filter) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+
+            predicates.add(cb.equal(root.get("status"), ProductStatus.ACTIVE));
 
             if (filter.keyword() != null && !filter.keyword().isBlank()) {
                 String pattern = "%" + escape(filter.keyword().strip().toLowerCase(Locale.ROOT)) + "%";

@@ -35,15 +35,6 @@ public class ProductController {
         return productService.getProducts(pageable);
     }
 
-    @GetMapping("/admin")
-    @Operation(summary = "List products for administrators, including non-active products")
-    @PreAuthorize("hasRole('ADMIN')")
-    public Page<ProductResponse> getAllProducts(
-            @PageableDefault(size = 20, sort = "name") Pageable pageable
-    ) {
-        return productService.getAllProducts(pageable);
-    }
-
     @GetMapping("/id/{productId}")
     @Operation(summary = "Get a product by ID for administrators")
     @PreAuthorize("hasRole('ADMIN')")
@@ -139,13 +130,12 @@ public class ProductController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping
+    @GetMapping("/search")
     public ResponseEntity<PageResponse<ProductResponse>> search(
             @Valid @ModelAttribute ProductFilter filter,
-            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC)
-            Pageable pageable
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
     ) {
-                return ResponseEntity.ok(productService.search(filter, pageable));
+        return ResponseEntity.ok(productService.search(filter, pageable));
     }
 
 }

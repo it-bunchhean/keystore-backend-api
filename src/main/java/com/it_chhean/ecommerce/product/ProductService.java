@@ -28,12 +28,9 @@ import com.it_chhean.ecommerce.product.dto.response.ProductResponse;
 import com.it_chhean.ecommerce.product.dto.response.VariantResponse;
 import com.it_chhean.ecommerce.product.mapper.ProductMapper;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
 @Transactional(readOnly = true)
 public class ProductService {
-
 
     private final ProductRepository productRepository;
     private final ProductVariantRepository productVariantRepository;
