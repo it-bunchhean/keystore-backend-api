@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 
 @Entity
-@Table(name = "tbl_roles")
+@Table(name = "roles")
 @Getter
 public class RoleJpaEntity {
 

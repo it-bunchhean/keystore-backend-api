@@ -19,12 +19,10 @@ import com.it_chhean.ecommerce.product.dto.response.VariantResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/products")
 @RequiredArgsConstructor
-@Tag(name = "Products", description = "Public product catalog and administrator product management")
 public class ProductController {
 
     private final ProductService productService;
@@ -149,4 +147,5 @@ public class ProductController {
     ) {
                 return ResponseEntity.ok(productService.search(filter, pageable));
     }
+
 }

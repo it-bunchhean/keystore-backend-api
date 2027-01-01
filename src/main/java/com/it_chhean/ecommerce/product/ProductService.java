@@ -31,16 +31,28 @@ import com.it_chhean.ecommerce.product.mapper.ProductMapper;
 import lombok.RequiredArgsConstructor;
 
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ProductService {
 
-    private static final Set<String> SORTABLE = Set.of("id", "name", "price", "createdAt");
 
     private final ProductRepository productRepository;
     private final ProductVariantRepository productVariantRepository;
     private final CategoryRepository categoryRepository;
     private final ProductMapper productMapper;
+
+    private static final Set<String> SORTABLE = Set.of("id", "name", "price", "createdAt");
+
+    public ProductService(
+            ProductRepository productRepository,
+            ProductVariantRepository productVariantRepository,
+            CategoryRepository categoryRepository,
+            ProductMapper productMapper
+    ) {
+        this.productVariantRepository = productVariantRepository;
+        this.categoryRepository = categoryRepository;
+        this.productMapper = productMapper;
+        this.productRepository = productRepository;
+    }
 
     @Transactional
     public ProductResponse createProduct(
@@ -347,7 +359,7 @@ public class ProductService {
                 throw new InvalidSortException(order.getProperty());
             }
         }
-        // Unique tie-breaker: stops rows with equal values moving between pages
+
         if (sort.getOrderFor("id") == null) {
             sort = sort.and(Sort.by("id"));
         }

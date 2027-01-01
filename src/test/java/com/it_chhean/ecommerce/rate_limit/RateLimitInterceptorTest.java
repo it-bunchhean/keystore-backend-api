@@ -32,5 +32,6 @@ class RateLimitInterceptorTest {
         org.junit.jupiter.api.Assertions.assertTrue(rejectedResponse.getContentType().startsWith("application/json"));
         org.junit.jupiter.api.Assertions.assertEquals("{\"error\":\"Too many requests\"}",
                 rejectedResponse.getContentAsString());
+
     }
 }

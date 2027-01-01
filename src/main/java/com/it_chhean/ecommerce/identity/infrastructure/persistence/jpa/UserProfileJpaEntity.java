@@ -9,7 +9,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "tbl_user_profile")
+@Table(name = "user_profile")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class UserProfileJpaEntity {
    @Id
